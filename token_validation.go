@@ -92,7 +92,7 @@ func readTokenHeader(raw string) (map[string]json.RawMessage, error) {
 		return nil, fmt.Errorf("%w: header JSON: %w", ErrTokenMalformed, err)
 	}
 	// 没有实现任何 critical 扩展，也不支持未编码 payload 的 JWS。
-	if _, ok := header["crit"]; ok {
+	if _, ok := header[jwtv5.HeaderCritical]; ok {
 		return nil, fmt.Errorf("%w: critical header extensions are unsupported", ErrTokenUnverifiable)
 	}
 	if _, ok := header["b64"]; ok {

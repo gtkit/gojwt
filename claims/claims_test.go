@@ -118,9 +118,7 @@ func TestVerifyPrvMismatch(t *testing.T) {
 
 func TestTTLPositive(t *testing.T) {
 	c := Claims{
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(10 * time.Minute)),
-		},
+		ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(10 * time.Minute)),
 	}
 	ttl := c.TTL()
 	require.Greater(t, ttl, 9*time.Minute)
@@ -129,9 +127,7 @@ func TestTTLPositive(t *testing.T) {
 
 func TestTTLExpiredReturnsZero(t *testing.T) {
 	c := Claims{
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(-time.Hour)),
-		},
+		ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(-time.Hour)),
 	}
 	require.Equal(t, time.Duration(0), c.TTL())
 }

@@ -5,6 +5,15 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 版本遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v1.3.1] - 2026-12-02
+
+### Changed
+
+- 将最低 Go 版本提升至 1.27.0，升级 `github.com/golang-jwt/jwt/v5` 到 `v5.4.0`，并将 CI 的 golangci-lint 固定到 `v2.15.0`。
+- 使用 jwt/v5 的头部常量，保留签发、选键和校验使用的 `alg`、`kid`、`crit` 字段名。按 Go 1.27 的写法简化 claims 的字段初始化。
+- 补充外部 token 的回归用例，覆盖 `exp: 0`、缺失 `exp`、非法 `aud` 及合法的字符串和数组形式。
+- 在同一台虚拟机上的依赖版本对比中，HMAC 缓存命中的中位耗时从 `1.10 µs/op` 增至 `1.68 µs/op`，每次分配从 `10` 增至 `14` 次。
+
 ## [v1.3.0] - 2026-11-23
 
 ### Added
@@ -252,6 +261,7 @@
 - 内存黑名单基础实现 `Blacklist`
 - sentinel error 体系
 
+[v1.3.1]: https://github.com/gtkit/gojwt/compare/v1.3.0...v1.3.1
 [v1.1.0]: https://github.com/gtkit/gojwt/compare/v1.0.7...v1.1.0
 [v1.0.7]: https://github.com/gtkit/gojwt/compare/v1.0.6...v1.0.7
 [v1.0.6]: https://github.com/gtkit/gojwt/compare/v1.0.5...v1.0.6

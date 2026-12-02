@@ -76,14 +76,12 @@ func TestParseTokenAllowsSmallClockSkewByDefault(t *testing.T) {
 
 	now := time.Now()
 	token, err := jwtv5.NewWithClaims(jwtv5.SigningMethodHS256, claims.Claims{
-		UserID:  10,
-		TokenID: "clock-skew-token",
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
-			IssuedAt:  jwtv5.NewNumericDate(now),
-			NotBefore: jwtv5.NewNumericDate(now.Add(3 * time.Second)),
-			ID:        "clock-skew-token",
-		},
+		UserID:    10,
+		TokenID:   "clock-skew-token",
+		ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
+		IssuedAt:  jwtv5.NewNumericDate(now),
+		NotBefore: jwtv5.NewNumericDate(now.Add(3 * time.Second)),
+		ID:        "clock-skew-token",
 	}).SignedString(key)
 	require.NoError(t, err)
 
@@ -98,14 +96,12 @@ func TestParseTokenWithZeroLeewayRejectsSmallClockSkew(t *testing.T) {
 
 	now := time.Now()
 	token, err := jwtv5.NewWithClaims(jwtv5.SigningMethodHS256, claims.Claims{
-		UserID:  10,
-		TokenID: "strict-clock-skew-token",
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
-			IssuedAt:  jwtv5.NewNumericDate(now),
-			NotBefore: jwtv5.NewNumericDate(now.Add(3 * time.Second)),
-			ID:        "strict-clock-skew-token",
-		},
+		UserID:    10,
+		TokenID:   "strict-clock-skew-token",
+		ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
+		IssuedAt:  jwtv5.NewNumericDate(now),
+		NotBefore: jwtv5.NewNumericDate(now.Add(3 * time.Second)),
+		ID:        "strict-clock-skew-token",
 	}).SignedString(key)
 	require.NoError(t, err)
 
@@ -120,14 +116,12 @@ func TestParseTokenAllowsRecentlyExpiredTokenWithinDefaultLeeway(t *testing.T) {
 
 	now := time.Now()
 	token, err := jwtv5.NewWithClaims(jwtv5.SigningMethodHS256, claims.Claims{
-		UserID:  10,
-		TokenID: "recently-expired-token",
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(now.Add(-3 * time.Second)),
-			IssuedAt:  jwtv5.NewNumericDate(now.Add(-time.Minute)),
-			NotBefore: jwtv5.NewNumericDate(now.Add(-time.Minute)),
-			ID:        "recently-expired-token",
-		},
+		UserID:    10,
+		TokenID:   "recently-expired-token",
+		ExpiresAt: jwtv5.NewNumericDate(now.Add(-3 * time.Second)),
+		IssuedAt:  jwtv5.NewNumericDate(now.Add(-time.Minute)),
+		NotBefore: jwtv5.NewNumericDate(now.Add(-time.Minute)),
+		ID:        "recently-expired-token",
 	}).SignedString(key)
 	require.NoError(t, err)
 
@@ -502,10 +496,8 @@ func TestBlacklistAddTokenExpiresWithClaims(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				blacklist := gojwt.NewBlacklist()
 				err := blacklist.AddToken(&claims.Claims{
-					TokenID: "exp-aware-token",
-					RegisteredClaims: jwtv5.RegisteredClaims{
-						ExpiresAt: &jwtv5.NumericDate{Time: time.Now().Add(tc.input)},
-					},
+					TokenID:   "exp-aware-token",
+					ExpiresAt: &jwtv5.NumericDate{Time: time.Now().Add(tc.input)},
 				})
 				require.NoError(t, err)
 				time.Sleep(tc.want - time.Nanosecond)
@@ -752,14 +744,12 @@ func TestCachedParseTokenDoesNotCacheClaimsValidationBypass(t *testing.T) {
 
 	now := time.Now()
 	token, err := jwtv5.NewWithClaims(jwtv5.SigningMethodHS256, claims.Claims{
-		UserID:  10,
-		TokenID: "nbf-token",
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
-			IssuedAt:  jwtv5.NewNumericDate(now),
-			NotBefore: jwtv5.NewNumericDate(now.Add(time.Hour)),
-			ID:        "nbf-token",
-		},
+		UserID:    10,
+		TokenID:   "nbf-token",
+		ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
+		IssuedAt:  jwtv5.NewNumericDate(now),
+		NotBefore: jwtv5.NewNumericDate(now.Add(time.Hour)),
+		ID:        "nbf-token",
 	}).SignedString(key)
 	require.NoError(t, err)
 
@@ -777,14 +767,12 @@ func TestParseTokenRejectsNonHS256HMACTokens(t *testing.T) {
 
 	now := time.Now()
 	token, err := jwtv5.NewWithClaims(jwtv5.SigningMethodHS512, claims.Claims{
-		UserID:  10,
-		TokenID: "hs512-token",
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
-			IssuedAt:  jwtv5.NewNumericDate(now),
-			NotBefore: jwtv5.NewNumericDate(now),
-			ID:        "hs512-token",
-		},
+		UserID:    10,
+		TokenID:   "hs512-token",
+		ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
+		IssuedAt:  jwtv5.NewNumericDate(now),
+		NotBefore: jwtv5.NewNumericDate(now),
+		ID:        "hs512-token",
 	}).SignedString(key)
 	require.NoError(t, err)
 
@@ -1039,12 +1027,10 @@ func TestNormalizeParseErrorCoversAllJwtErrors(t *testing.T) {
 	// ErrTokenExpired
 	expiredToken, err := jwtv5.NewWithClaims(jwtv5.SigningMethodHS256, claims.Claims{
 		UserID: 1, TokenID: "t1",
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(now.Add(-time.Hour)),
-			IssuedAt:  jwtv5.NewNumericDate(now.Add(-2 * time.Hour)),
-			NotBefore: jwtv5.NewNumericDate(now.Add(-2 * time.Hour)),
-			ID:        "t1",
-		},
+		ExpiresAt: jwtv5.NewNumericDate(now.Add(-time.Hour)),
+		IssuedAt:  jwtv5.NewNumericDate(now.Add(-2 * time.Hour)),
+		NotBefore: jwtv5.NewNumericDate(now.Add(-2 * time.Hour)),
+		ID:        "t1",
 	}).SignedString(key)
 	require.NoError(t, err)
 	_, err = j.ParseToken(expiredToken, jwtv5.WithLeeway(0))
@@ -1053,12 +1039,10 @@ func TestNormalizeParseErrorCoversAllJwtErrors(t *testing.T) {
 	// ErrTokenNotValidYet
 	nbfToken, err := jwtv5.NewWithClaims(jwtv5.SigningMethodHS256, claims.Claims{
 		UserID: 1, TokenID: "t2",
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
-			IssuedAt:  jwtv5.NewNumericDate(now),
-			NotBefore: jwtv5.NewNumericDate(now.Add(time.Hour)),
-			ID:        "t2",
-		},
+		ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
+		IssuedAt:  jwtv5.NewNumericDate(now),
+		NotBefore: jwtv5.NewNumericDate(now.Add(time.Hour)),
+		ID:        "t2",
 	}).SignedString(key)
 	require.NoError(t, err)
 	_, err = j.ParseToken(nbfToken, jwtv5.WithLeeway(0))
@@ -1072,12 +1056,10 @@ func TestNormalizeParseErrorCoversAllJwtErrors(t *testing.T) {
 	otherKey := []byte("other-key-with-at-least-32-bytes!")
 	forgedToken, err := jwtv5.NewWithClaims(jwtv5.SigningMethodHS256, claims.Claims{
 		UserID: 1, TokenID: "t3",
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
-			IssuedAt:  jwtv5.NewNumericDate(now),
-			NotBefore: jwtv5.NewNumericDate(now),
-			ID:        "t3",
-		},
+		ExpiresAt: jwtv5.NewNumericDate(now.Add(time.Hour)),
+		IssuedAt:  jwtv5.NewNumericDate(now),
+		NotBefore: jwtv5.NewNumericDate(now),
+		ID:        "t3",
 	}).SignedString(otherKey)
 	require.NoError(t, err)
 	_, err = j.ParseToken(forgedToken)

@@ -29,16 +29,12 @@ func TestClaimsCacheSweepRemovesExpiredEntriesOnStore(t *testing.T) {
 	expiredAt := time.Now().Add(-time.Minute)
 
 	storeCachedClaims(&cache, 10, "expired", &claims.Claims{
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(expiredAt),
-		},
+		ExpiresAt: jwtv5.NewNumericDate(expiredAt),
 	})
 
 	cache.lastSweep = time.Now().Add(-cacheSweepInterval - time.Second)
 	storeCachedClaims(&cache, 10, "fresh", &claims.Claims{
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(time.Minute)),
-		},
+		ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(time.Minute)),
 	})
 
 	require.False(t, cache.testContains("expired"))
@@ -49,14 +45,10 @@ func TestClaimsCacheHonorsMaxEntries(t *testing.T) {
 	var cache claimsCache
 
 	storeCachedClaims(&cache, 1, "first", &claims.Claims{
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(time.Minute)),
-		},
+		ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(time.Minute)),
 	})
 	storeCachedClaims(&cache, 1, "second", &claims.Claims{
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(time.Minute)),
-		},
+		ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(time.Minute)),
 	})
 
 	require.False(t, cache.testContains("first"))
@@ -69,23 +61,17 @@ func TestClaimsCacheUsesLRUOrder(t *testing.T) {
 	expiresAt := time.Now().Add(time.Minute)
 
 	storeCachedClaims(&cache, 2, "first", &claims.Claims{
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(expiresAt),
-		},
+		ExpiresAt: jwtv5.NewNumericDate(expiresAt),
 	})
 	storeCachedClaims(&cache, 2, "second", &claims.Claims{
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(expiresAt),
-		},
+		ExpiresAt: jwtv5.NewNumericDate(expiresAt),
 	})
 
 	_, ok := loadCachedClaims(&cache, "first")
 	require.True(t, ok)
 
 	storeCachedClaims(&cache, 2, "third", &claims.Claims{
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(expiresAt),
-		},
+		ExpiresAt: jwtv5.NewNumericDate(expiresAt),
 	})
 
 	require.True(t, cache.testContains("first"))
@@ -98,9 +84,7 @@ func TestClaimsCacheCanBeDisabled(t *testing.T) {
 	var cache claimsCache
 
 	storeCachedClaims(&cache, 0, "token", &claims.Claims{
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(time.Minute)),
-		},
+		ExpiresAt: jwtv5.NewNumericDate(time.Now().Add(time.Minute)),
 	})
 
 	require.False(t, cache.testContains("token"))

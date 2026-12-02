@@ -31,10 +31,10 @@ func TestClaimsNumericDateJSON(t *testing.T) {
 			t.Parallel()
 			precision := jwtv5.TimePrecision
 			c := Claims{
-				RegisteredClaims: jwtv5.RegisteredClaims{ExpiresAt: tc.input, NotBefore: tc.input, IssuedAt: tc.input},
-				AuthTime:         tc.input,
-				Ext:              map[string]any{"count": 1},
-				Custom:           map[string]any{"label": "kept"},
+				ExpiresAt: tc.input, NotBefore: tc.input, IssuedAt: tc.input,
+				AuthTime: tc.input,
+				Ext:      map[string]any{"count": 1},
+				Custom:   map[string]any{"label": "kept"},
 			}
 			encoded, err := json.Marshal(c)
 			require.NoError(t, err)

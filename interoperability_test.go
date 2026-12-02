@@ -79,6 +79,76 @@ func TestMandatoryJOSEValidation(t *testing.T) {
 	}
 }
 
+func TestExternalExpirationAndAudience(t *testing.T) {
+	t.Parallel()
+
+	key := interoperableKey(t)
+	now := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
+	j, err := gojwt.NewJwtHmac(
+		key,
+		gojwt.WithParseLeeway(0),
+		gojwt.WithParserOptions(jwtv5.WithTimeFunc(func() time.Time { return now })),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	futureExp := now.Add(time.Minute).Unix()
+	for _, tt := range []struct {
+		name      string
+		payload   jwtv5.MapClaims
+		wantErr   error
+		wantCause error
+	}{
+		{
+			name:    "valid audience string",
+			payload: jwtv5.MapClaims{"exp": futureExp, "aud": "api"},
+		},
+		{
+			name:    "valid audience array",
+			payload: jwtv5.MapClaims{"exp": futureExp, "aud": []string{"api", "web"}},
+		},
+		{
+			name:      "expiration at Unix epoch",
+			payload:   jwtv5.MapClaims{"exp": 0},
+			wantErr:   gojwt.ErrTokenExpired,
+			wantCause: jwtv5.ErrTokenExpired,
+		},
+		{
+			name:    "missing expiration",
+			payload: jwtv5.MapClaims{},
+			wantErr: gojwt.ErrTokenRequiredClaimMissing,
+		},
+		{
+			name:      "numeric audience",
+			payload:   jwtv5.MapClaims{"exp": futureExp, "aud": 42},
+			wantErr:   gojwt.ErrTokenMalformed,
+			wantCause: jwtv5.ErrInvalidType,
+		},
+		{
+			name:      "non-string member in audience array",
+			payload:   jwtv5.MapClaims{"exp": futureExp, "aud": []any{"api", 42}},
+			wantErr:   gojwt.ErrTokenMalformed,
+			wantCause: jwtv5.ErrInvalidType,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			raw := externalToken(t, key, tt.payload, nil)
+			got, err := j.ParseTokenContext(t.Context(), raw)
+			if !errors.Is(err, tt.wantErr) {
+				t.Fatalf("ParseTokenContext error = %v, want %v", err, tt.wantErr)
+			}
+			if tt.wantCause != nil && !errors.Is(err, tt.wantCause) {
+				t.Errorf("ParseTokenContext error = %v, want cause %v", err, tt.wantCause)
+			}
+			gotClaims, wantClaims := got != nil, tt.wantErr == nil
+			if gotClaims != wantClaims {
+				t.Errorf("ParseTokenContext returned claims = %t, want %t", gotClaims, wantClaims)
+			}
+		})
+	}
+}
+
 func TestCachedCustomClockRevalidation(t *testing.T) {
 	t.Parallel()
 	key := interoperableKey(t)

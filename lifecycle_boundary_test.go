@@ -241,7 +241,7 @@ func TestRevocationCoversLeeway(t *testing.T) {
 }
 
 func TestBlacklistExplicitLeewayInputs(t *testing.T) {
-	valid := &claims.Claims{TokenID: "valid", RegisteredClaims: jwtv5.RegisteredClaims{ExpiresAt: &jwtv5.NumericDate{Time: time.Now().Add(time.Hour)}}}
+	valid := &claims.Claims{TokenID: "valid", ExpiresAt: &jwtv5.NumericDate{Time: time.Now().Add(time.Hour)}}
 	for _, tc := range []struct {
 		name    string
 		input   *claims.Claims
@@ -443,7 +443,7 @@ func TestBlacklistExplicitLeewayConcurrent(t *testing.T) {
 			var wg sync.WaitGroup
 			for i := range requests {
 				wg.Go(func() {
-					c := &claims.Claims{TokenID: fmt.Sprintf("token-%d", i), RegisteredClaims: jwtv5.RegisteredClaims{ExpiresAt: &jwtv5.NumericDate{Time: time.Now().Add(time.Hour)}}}
+					c := &claims.Claims{TokenID: fmt.Sprintf("token-%d", i), ExpiresAt: &jwtv5.NumericDate{Time: time.Now().Add(time.Hour)}}
 					errs[i] = b.AddTokenWithLeeway(c, tc.input)
 					active[i] = b.In(c.TokenID)
 					b.Remove(c.TokenID)

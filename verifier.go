@@ -87,7 +87,7 @@ func (v *TokenVerifier) ParseTokenContext(ctx context.Context, raw string, opts 
 		return nil, err
 	}
 	var algorithm string
-	if err := json.Unmarshal(header["alg"], &algorithm); err != nil {
+	if err := json.Unmarshal(header[jwtv5.HeaderAlgorithm], &algorithm); err != nil {
 		return nil, fmt.Errorf("%w: algorithm: %w", ErrTokenMalformed, err)
 	}
 	if !slices.Contains(v.algorithms, algorithm) {

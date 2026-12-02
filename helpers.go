@@ -436,15 +436,13 @@ func generateTokenImpl(cfg *config, uid int64, options []claims.Option, signFn f
 
 	now := time.Now()
 	tokenClaims := &claims.Claims{
-		UserID:   uid,
-		TokenID:  tokenID,
-		AuthTime: &jwtv5.NumericDate{Time: now},
-		RegisteredClaims: jwtv5.RegisteredClaims{
-			ExpiresAt: &jwtv5.NumericDate{Time: now.Add(cfg.tokenDuration)},
-			NotBefore: &jwtv5.NumericDate{Time: now},
-			IssuedAt:  &jwtv5.NumericDate{Time: now},
-			ID:        tokenID,
-		},
+		UserID:    uid,
+		TokenID:   tokenID,
+		AuthTime:  &jwtv5.NumericDate{Time: now},
+		ExpiresAt: &jwtv5.NumericDate{Time: now.Add(cfg.tokenDuration)},
+		NotBefore: &jwtv5.NumericDate{Time: now},
+		IssuedAt:  &jwtv5.NumericDate{Time: now},
+		ID:        tokenID,
 	}
 
 	for _, opt := range options {
@@ -495,7 +493,7 @@ func parseTokenImplContext(ctx context.Context, cfg *config, tokenString string,
 	}
 	token, err := jwtv5.ParseWithClaims(tokenString, parsed, func(token *jwtv5.Token) (any, error) {
 		if token.Method == nil || token.Method.Alg() != expectedAlg {
-			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
+			return nil, fmt.Errorf("unexpected signing method: %v", token.Header[jwtv5.HeaderAlgorithm])
 		}
 		token.Method = method
 		return keyFunc(token)
@@ -603,7 +601,7 @@ func parallelVerifyImplContext(ctx context.Context, tokens []string, opt []jwtv5
 func signToken(method jwtv5.SigningMethod, tokenClaims jwtv5.Claims, keyID string, signKey any) (string, error) {
 	token := jwtv5.NewWithClaims(method, tokenClaims)
 	if keyID != "" {
-		token.Header["kid"] = keyID
+		token.Header[jwtv5.HeaderKeyID] = keyID
 	}
 	return token.SignedString(signKey)
 }
@@ -639,7 +637,7 @@ func ParseKeyID(tokenString string) (string, error) {
 }
 
 func keyIDFromHeader(header map[string]json.RawMessage) (string, error) {
-	rawKID, ok := header["kid"]
+	rawKID, ok := header[jwtv5.HeaderKeyID]
 	if !ok {
 		return "", nil
 	}

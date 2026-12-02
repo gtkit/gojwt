@@ -140,7 +140,7 @@ HS256 使用共享 secret，JWKS 子包只管理非对称公钥，不对外发�
 ### 迁移与发布
 
 `v1.1.0` 保留 `github.com/gtkit/gojwt` 模块路径和已有公开方法签名，原有 import 无需修改。
-Go 最低补丁版本为 1.26.9。升级时须核对以下安全校验变化：
+`v1.1.0` 的最低 Go 版本为 `1.26.9`。从更早版本升级时，需要核对以下安全校验。
 
 - 外部 token 必须有有效 `exp`；存在 `iat` 时不得晚于当前时间加 leeway，`WithoutClaimsValidation` 不能关闭库的标准校验。
 - 刷新配置须满足 `refreshDuration >= tokenDuration` 和 `0 < refreshWindow <= tokenDuration`；会话到达 `auth_time + refreshDuration` 后须重新登录。
@@ -152,12 +152,12 @@ Go 最低补丁版本为 1.26.9。升级时须核对以下安全校验变化：
 
 ## 环境要求
 
-- Go `1.26.9` 或更新受支持版本；生产构建必须使用含安全补丁的工具链。
+- 当前源码要求 Go `1.27.0` 或更新的受支持版本。生产构建必须使用含安全补丁的工具链。
 
 ## 安装
 
 ```bash
-go get github.com/gtkit/gojwt@v1.3.0
+go get github.com/gtkit/gojwt@v1.3.1
 ```
 
 ## 适用场景

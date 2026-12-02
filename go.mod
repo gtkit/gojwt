@@ -1,9 +1,9 @@
 module github.com/gtkit/gojwt
 
-go 1.26.9
+go 1.27.0
 
 require (
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/stretchr/testify v1.12.1
 )
 
